@@ -1,6 +1,14 @@
-name = "aryvloc"
-pages_build_output_dir = ".svelte-kit/cloudflare"
+# Project Cloudflare yang terhubung ke repo ini adalah Worker "tiny-river-82e7"
+# (Workers Builds). Nama di sini harus sama dengan nama project di dashboard
+# supaya settings konsisten. Deploy produksi: `npx wrangler deploy`,
+# preview: `npx wrangler preview`.
+name = "tiny-river-82e7"
+main = ".svelte-kit/cloudflare/_worker.js"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = ".svelte-kit/cloudflare"
+binding = "ASSETS"
 
 # database_id dari dashboard Cloudflare (D1 > aryvloc-db).
 [[d1_databases]]
@@ -9,4 +17,14 @@ database_name = "aryvloc-db"
 database_id = "f43e20c6-2f74-441f-ba03-90e70b218fd4"
 
 [ai]
+binding = "AI"
+
+# Binding untuk `wrangler preview`. Sengaja menunjuk database yang sama:
+# ini aplikasi pribadi satu database, dan preview tidak dipakai menyimpan
+# data sungguhan sebelum production dikunci Access.
+[[previews.d1_databases]]
+binding = "DB"
+database_id = "f43e20c6-2f74-441f-ba03-90e70b218fd4"
+
+[previews.ai]
 binding = "AI"
