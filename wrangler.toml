@@ -10,3 +10,13 @@ database_id = "f43e20c6-2f74-441f-ba03-90e70b218fd4"
 
 [ai]
 binding = "AI"
+
+# Untuk `wrangler preview` (deploy preview di Cloudflare). Sengaja menunjuk
+# database yang sama: ini aplikasi pribadi satu database, dan preview tidak
+# dipakai menyimpan data sungguhan sebelum production dikunci Access.
+[[previews.d1_databases]]
+binding = "DB"
+database_id = "f43e20c6-2f74-441f-ba03-90e70b218fd4"
+
+[previews.ai]
+binding = "AI"
