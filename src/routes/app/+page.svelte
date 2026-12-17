@@ -161,10 +161,6 @@
 
 	<header class="mt-4 md:mt-0">
 		<h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">Dashboard</h1>
-		<p class="mt-1 max-w-xl text-sm text-zinc-400">
-			Tool pertama: Notes. Paste link dari WA/Telegram atau tulis catatan — link otomatis diambil judul,
-			deskripsi, dan tag-nya.
-		</p>
 		<p class="mt-3 flex flex-wrap gap-2 font-mono text-[11px] text-zinc-500">
 			<Badge variant="outline">{linkCount} link</Badge>
 			<Badge variant="outline">{items.length - linkCount} catatan</Badge>
