@@ -1,0 +1,14 @@
+name = "aryvloc"
+pages_build_output_dir = ".svelte-kit/cloudflare"
+compatibility_date = "2026-12-01"
+
+# Ganti database_id di bawah dengan ID dari dashboard Cloudflare (D1 > aryvloc-db)
+# sebelum deploy pertama. Sengaja dibiarkan placeholder supaya deploy gagal jelas,
+# bukan diam-diam jalan tanpa database.
+[[d1_databases]]
+binding = "DB"
+database_name = "aryvloc-db"
+database_id = "GANTI_DENGAN_ID_D1_ANDA"
+
+[ai]
+binding = "AI"

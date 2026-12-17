@@ -1,10 +1,26 @@
+interface D1PreparedStatement {
+	bind(...values: unknown[]): D1PreparedStatement;
+	all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
+	first<T = Record<string, unknown>>(): Promise<T | null>;
+	run<T = unknown>(): Promise<T>;
+}
+
+interface D1Database {
+	prepare(query: string): D1PreparedStatement;
+}
+
+interface Ai {
+	run(model: string, input: unknown): Promise<{ response?: unknown }>;
+}
+
 declare global {
 	namespace App {
-		// interface Error {}
-		// interface Locals {}
-		// interface PageData {}
-		// interface PageState {}
-		// interface Platform {}
+		interface Platform {
+			env: {
+				DB: D1Database;
+				AI?: Ai;
+			};
+		}
 	}
 }
 

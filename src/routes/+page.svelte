@@ -66,14 +66,17 @@
 				<OrbitIcon class="size-4 text-lime-300" />
 				Drag untuk memutar, scroll atau cubit untuk zoom.
 			</p>
-			<Button
-				variant="outline"
-				size="sm"
-				class="pointer-events-auto bg-background/60 backdrop-blur"
-				onclick={() => window.location.reload()}
-			>
-				Muat ulang adegan
-			</Button>
+			<div class="pointer-events-auto flex items-center gap-2">
+				<Button
+					variant="outline"
+					size="sm"
+					class="bg-background/60 backdrop-blur"
+					onclick={() => window.location.reload()}
+				>
+					Muat ulang adegan
+				</Button>
+				<Button variant="secondary" size="sm" class="bg-background/60 backdrop-blur" href="/app">App</Button>
+			</div>
 		</div>
 	</footer>
 </main>
