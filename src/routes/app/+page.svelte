@@ -184,7 +184,6 @@
 					id="paste-box"
 					bind:value={text}
 					rows="3"
-					autofocus
 					placeholder="Paste link di sini… atau tulis catatan"
 					class="w-full resize-y rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[15px] leading-relaxed placeholder:text-zinc-600 focus:border-lime-400/50 focus:outline-none"
 				></textarea>
