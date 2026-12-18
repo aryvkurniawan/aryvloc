@@ -15,6 +15,9 @@
 				<a href="/app" class="block rounded-lg py-1.5 pl-6 pr-3 text-[13px] text-zinc-400 transition hover:text-zinc-100">
 					Notes
 				</a>
+				<a href="/app/projects" class="block rounded-lg px-3 py-2 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100">
+					Projects
+				</a>
 				<span class="block cursor-not-allowed rounded-lg px-3 py-2 text-zinc-600" title="Menyusul">
 					Tools lain · menyusul
 				</span>

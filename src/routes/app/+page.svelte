@@ -205,7 +205,10 @@
 <main class="min-w-0 flex-1">
 	<div class="flex items-center justify-between md:hidden">
 		<a href="/" class="font-mono text-xs tracking-widest text-zinc-500">← ARYV.LOC.CC</a>
-		<span class="font-mono text-xs text-zinc-500">{items.length} item</span>
+		<span class="flex items-center gap-3 font-mono text-xs text-zinc-500">
+			<a href="/app/projects" class="text-lime-200">Projects</a>
+			<span>{items.length} item</span>
+		</span>
 	</div>
 
 	<header class="mt-4 md:mt-0">
