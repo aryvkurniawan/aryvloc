@@ -146,6 +146,48 @@ async function summarize(ai: Ai, meta: LinkMeta, extra: string): Promise<{ descr
 	}
 }
 
+export function parseTags(input: string | string[]): string[] {
+	const arr = Array.isArray(input) ? input : input.split(',');
+	const seen = new Set<string>();
+	const out: string[] = [];
+	for (const raw of arr) {
+		const t = clean(raw, 30).toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+		if (t && !seen.has(t)) {
+			seen.add(t);
+			out.push(t);
+		}
+		if (out.length >= 8) break;
+	}
+	return out;
+}
+
+export function normalizeTags(input: string | string[]): string {
+	return parseTags(input).join(',');
+}
+
+async function tagNote(ai: Ai, text: string): Promise<string> {
+	try {
+		const out = (await ai.run('@cf/meta/llama-3.1-8b-instruct', {
+			messages: [
+				{
+					role: 'system',
+					content:
+						'Beri tag untuk catatan pribadi ini. Balas HANYA JSON valid: {"tags":["tag1","tag2"]}. Tag maksimal 5, huruf kecil, tanpa spasi (pakai tanda hubung) dan berdasarkan isi catatan. Kalau isinya rencana atau langkah suatu proyek, sertakan tag "roadmap" atau "project" yang sesuai; jangan memaksa tag kategori kalau isinya bukan itu.'
+				},
+				{ role: 'user', content: text.slice(0, 1200) }
+			],
+			max_tokens: 120
+		})) as { response?: unknown };
+		const raw = typeof out.response === 'string' ? out.response : JSON.stringify(out.response ?? '');
+		const m = /\{[\s\S]*\}/.exec(raw);
+		if (!m) return '';
+		const parsed = JSON.parse(m[0]) as { tags?: unknown };
+		return Array.isArray(parsed.tags) ? parseTags(parsed.tags).slice(0, 5).join(',') : '';
+	} catch {
+		return '';
+	}
+}
+
 export async function listItems(db: D1Database, q: string): Promise<Item[]> {
 	const needle = q.trim().slice(0, 100);
 	const { results } = await db
@@ -163,7 +205,8 @@ export async function listItems(db: D1Database, q: string): Promise<Item[]> {
 
 export async function createItem(
 	env: CfEnv,
-	rawText: string
+	rawText: string,
+	manualTags = ''
 ): Promise<{ item: Item; duplicate: boolean }> {
 	const text = rawText.trim().slice(0, 5000);
 	if (!text) throw new Error('Teks kosong.');
@@ -185,10 +228,11 @@ export async function createItem(
 		const ai = env.AI ? await summarize(env.AI, meta, note) : { description: meta.description, tags: '' };
 		const title = meta.title.slice(0, 300);
 		const description = (ai.description || meta.description || meta.excerpt.slice(0, 220)).slice(0, 400);
+		const tags = normalizeTags([...parseTags(manualTags), ...parseTags(ai.tags)]);
 		const res = await env.DB.prepare(
 			'INSERT INTO items (kind, url, title, body, description, tags, image_url) VALUES (?, ?, ?, ?, ?, ?, ?)'
 		)
-			.bind('link', url, title, note, description, ai.tags, meta.image_url)
+			.bind('link', url, title, note, description, tags, meta.image_url)
 			.run<{ meta?: { last_row_id?: number } }>();
 		const id = res?.meta?.last_row_id;
 		const item = id
@@ -200,10 +244,12 @@ export async function createItem(
 
 	const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
 	const title = (lines[0] ?? 'Catatan').slice(0, 120);
+	// Tag manual dari user menang; kalau kosong, AI yang men-tag isi catatannya.
+	const tags = normalizeTags(manualTags) || (env.AI ? await tagNote(env.AI, text) : '');
 	const res = await env.DB.prepare(
-		'INSERT INTO items (kind, title, body, description) VALUES (?, ?, ?, ?)'
+		'INSERT INTO items (kind, title, body, description, tags) VALUES (?, ?, ?, ?, ?)'
 	)
-		.bind('note', title, text, text.slice(0, 280))
+		.bind('note', title, text, text.slice(0, 280), tags)
 		.run<{ meta?: { last_row_id?: number } }>();
 	const id = res?.meta?.last_row_id;
 	if (!id) throw new Error('Gagal menyimpan catatan.');

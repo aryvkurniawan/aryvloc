@@ -1,5 +1,5 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { cfEnv, type Item } from '$lib/server/notes';
+import { cfEnv, normalizeTags, type Item } from '$lib/server/notes';
 
 function cleanField(v: unknown, max: number): string | null {
 	if (typeof v !== 'string') return null;
@@ -22,13 +22,19 @@ export const PATCH: RequestHandler = async ({ request, params, platform }) => {
 		for (const [field, max] of [
 			['title', 300],
 			['description', 400],
-			['tags', 200]
+			['tags', 200],
+			['body', 5000]
 		] as const) {
-			const v = cleanField(body[field], max);
-			if (v !== null) {
+			const raw = cleanField(body[field], max);
+			if (raw !== null) {
 				sets.push(`${field} = ?`);
-				values.push(v);
+				values.push(field === 'tags' ? normalizeTags(raw) : raw);
 			}
+		}
+		// Isi catatan yang diubah ikut memperbarui deskripsinya, kecuali deskripsi juga dikirim.
+		if (typeof body.body === 'string' && !('description' in body)) {
+			sets.push('description = ?');
+			values.push(body.body.trim().slice(0, 280));
 		}
 		if (sets.length === 0) return json({ error: 'Tidak ada perubahan.' }, { status: 400 });
 
